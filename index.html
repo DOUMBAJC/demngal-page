@@ -61,7 +61,7 @@
   textarea::placeholder { color: #7A6274; }
   @keyframes arriver { from { opacity: 0; transform: translateX(-1rem) scale(.96); } }
 
-  /* Les boutons : contour épais et relief, comme dans Taalol */
+  /* Les boutons : contour épais et relief */
   button { font: inherit; font-weight: 700; min-height: 3.25rem; padding: .5rem 1.25rem; color: var(--encre); background: var(--blanc); border: var(--trait); border-radius: 1.125rem; box-shadow: 0 5px 0 var(--encre); cursor: pointer; }
   button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
   button.principal { background: var(--soleil); }
@@ -156,7 +156,7 @@
       <li class="verifie">Tu lui donnes le droit d'utiliser tes avis et tes remarques, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
       <li class="traduit">Tu lui donnes le droit d'utiliser tes traductions, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
       <li class="traduit">Tu peux toujours utiliser tes traductions comme tu veux.</li>
-      <li>On garde tes réponses et leur date dans une feuille privée, chez Google. À la place de ton nom, on écrit un numéro : tu es <strong>la personne <span class="numero"></span></strong>.</li>
+      <li>On garde tes réponses et leur date en ligne, dans un espace privé. À la place de ton nom, on écrit un numéro : tu es <strong>la personne <span class="numero"></span></strong>.</li>
       <li>Tu peux arrêter quand tu veux. Si tu le demandes à Calvino, tes réponses sont effacées et ne servent plus aux prochaines versions. Une version déjà entraînée ne peut pas les oublier.</li>
     </ul>
     <label class="choix"><input type="checkbox" id="case"> <span>J'ai 18 ans ou plus, j'ai lu ce texte et je suis d'accord.</span></label>
@@ -218,7 +218,7 @@
 </main>
 
 <script>
-  // L'API : le fichier Code.gs, qui tourne chez Google.
+  // L'API : elle choisit les phrases et range les réponses.
   const API = "https://script.google.com/macros/s/AKfycbw2ujENh-II_cxJ_4JBtajTVlSYdt_uoA65N8_4r8XBZYPbuVDerOq026xKsjrN0EgsGQ/exec";
   // La clé secrète du lien, écrite après #k=
   const cle = new URLSearchParams(location.hash.slice(1)).get("k") || "";
@@ -230,7 +230,7 @@
   let derniere = null;    // celle d'avant, pour pouvoir y revenir : { ecran, chose, texte, statut }
   const ATTENTE_MAX = 30000;  // en millièmes de seconde : après, on arrête et on propose de réessayer
 
-  // credentials "omit" : on n'envoie pas les comptes Google du téléphone. C'est ce qui évite
+  // credentials "omit" : on n'envoie pas les comptes ouverts sur le téléphone. C'est ce qui évite
   // l'erreur « unable to open the file » quand plusieurs comptes sont connectés.
   async function appeler(action, ...valeurs) {
     const arret = new AbortController();
