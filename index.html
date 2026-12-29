@@ -186,17 +186,26 @@
   const remplir = (classe, texte) => document.querySelectorAll(classe).forEach((place) => (place.textContent = texte));
   let etatActuel = null;  // la dernière réponse du serveur
   let affichee = null;    // la phrase à l'écran
-  let derniere = null;    // la dernière phrase traduite, pour pouvoir la corriger
+  let derniere = null;    // la phrase d'avant, traduite ou passée, pour pouvoir y revenir
+  const ATTENTE_MAX = 30000;  // en millièmes de seconde : après, on arrête et on propose de réessayer
 
   // credentials "omit" : on n'envoie pas les comptes Google du téléphone. C'est ce qui évite
   // l'erreur « unable to open the file » quand plusieurs comptes sont connectés.
   async function appeler(action, ...valeurs) {
-    const reponse = await fetch(API, {
-      method: "POST",
-      credentials: "omit",
-      body: JSON.stringify({ action, cle, valeurs }),
-    });
-    const resultat = await reponse.json();
+    const arret = new AbortController();
+    const minuteur = setTimeout(() => arret.abort(), ATTENTE_MAX);
+    let resultat;
+    try {
+      const reponse = await fetch(API, {
+        method: "POST",
+        credentials: "omit",
+        body: JSON.stringify({ action, cle, valeurs }),
+        signal: arret.signal,
+      });
+      resultat = await reponse.json();
+    } finally {
+      clearTimeout(minuteur);
+    }
     if (!resultat.ok) throw Object.assign(new Error(resultat.erreur), { duServeur: true });
     return resultat.etat;
   }
@@ -231,6 +240,7 @@
       $("titre").textContent = `Une phrase en ${etat.lit || etat.langue}`;
       afficherPhrase(etat.phrase, etat.phrase.ancienne || "");
       $("precedente").hidden = !derniere;
+      $("precedente").textContent = derniere?.statut === "passee" ? "Revenir à la phrase d'avant" : "Corriger ma réponse précédente";
     }
     aller(etat.etape);
   }
@@ -242,6 +252,7 @@
     // Le correcteur du téléphone est fait pour le français : il abîmerait le fulfulde.
     $("reponse").lang = enFrancais ? "fr" : "";
     $("reponse").spellcheck = enFrancais;
+    $("reponse").placeholder = enFrancais ? "Cette phrase veut dire..." : "Écris ta phrase ici...";
     $("reponse").setAttribute("autocorrect", enFrancais ? "on" : "off");
     $("exemple_lettres").textContent = lettres.join(" ");
     $("lettres").hidden = !lettres.length;
@@ -301,7 +312,7 @@
     const avant = etatActuel.aujourdhui;
     const etat = await envoyer("repondre", phrase.id, statut, texte);
     if (!etat) return;
-    derniere = statut === "traduite" ? { phrase, texte } : null;
+    derniere = { phrase, texte, statut };
     montrer(etat);
     // La fête a lieu une seule fois : au moment où l'on atteint l'objectif.
     if (avant < etat.objectif && etat.aujourdhui >= etat.objectif && etat.etape === "phrase") {
@@ -327,7 +338,7 @@
   $("precedente").addEventListener("click", () => {
     afficherPhrase(derniere.phrase, derniere.texte);
     $("precedente").hidden = true;
-    dire("Corrige ta réponse, puis enregistre.");
+    dire(derniere.statut === "passee" ? "Tu peux répondre à cette phrase, puis enregistrer." : "Corrige ta réponse, puis enregistre.");
     $("reponse").focus();
   });
   $("continuer").addEventListener("click", () => aller("phrase"));
