@@ -68,6 +68,7 @@
   button:disabled { background: var(--lilas); color: var(--encre-douce); cursor: default; }
   button.lien { min-height: 2.75rem; padding: 0 .25rem; background: none; border: 0; box-shadow: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
+  #redire { color: var(--soleil); font-weight: 700; }
   .lettres { display: flex; justify-content: flex-end; gap: .625rem; margin: -.25rem 0 1.25rem; }
   .lettres button { min-width: 3.25rem; padding: 0 .5rem; font-size: 1.5rem; font-weight: 400; }
   .boutons { display: flex; flex-wrap: wrap; gap: .875rem; margin-bottom: 1.25rem; }
@@ -148,6 +149,7 @@
     <div id="cases" role="img"></div>
     <h1 class="qui" tabindex="-1" id="titre"></h1>
     <p class="bulle" id="texte"></p>
+    <p id="redire" hidden></p>
     <form id="formulaire">
       <label class="qui moi" for="reponse">Toi, en <span class="ecrit"></span></label>
       <div class="bulle moi"><textarea id="reponse" maxlength="500" autocomplete="off" placeholder="Cette phrase veut dire..."></textarea></div>
@@ -227,7 +229,7 @@
         return une;
       }));
       $("titre").textContent = `Une phrase en ${etat.lit || etat.langue}`;
-      afficherPhrase(etat.phrase, "");
+      afficherPhrase(etat.phrase, etat.phrase.ancienne || "");
       $("precedente").hidden = !derniere;
     }
     aller(etat.etape);
@@ -266,6 +268,9 @@
     $("texte").textContent = phrase.texte;
     $("texte").replaceWith($("texte"));  // remet la bulle en place, ce qui relance son animation
     $("reponse").value = reponse;
+    // Une phrase redemandée arrive avec l'ancienne réponse et une question de Calvino.
+    $("redire").hidden = !phrase.ancienne;
+    $("redire").textContent = `Ta réponse n'est pas assez claire. ${phrase.question || "Peux-tu l'écrire autrement ?"}`;
   }
 
   // Pendant l'envoi, les boutons sont bloqués. En cas d'échec, le texte écrit reste à l'écran.
