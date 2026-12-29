@@ -12,7 +12,7 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Demngal">
 <meta property="og:title" content="Apprends ta langue à Demngal">
-<meta property="og:description" content="Lis une phrase, écris ce qu'elle veut dire. Ce lien est personnel : ne le partage pas.">
+<meta property="og:description" content="Quelques phrases par jour, pour qu'il parle comme nous. Ce lien est personnel : ne le partage pas.">
 <meta property="og:url" content="https://doumbajc.github.io/demngal-page/">
 <meta property="og:image" content="https://doumbajc.github.io/demngal-page/apercu.png">
 <meta property="og:image:type" content="image/png">
@@ -68,12 +68,14 @@
   button:disabled { background: var(--lilas); color: var(--encre-douce); cursor: default; }
   button.lien { min-height: 2.75rem; padding: 0 .25rem; background: none; border: 0; box-shadow: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
-  #redire { color: var(--soleil); font-weight: 700; }
+  .attention { color: var(--soleil); font-weight: 700; }
   .lettres { display: flex; justify-content: flex-end; gap: .625rem; margin: -.25rem 0 1.25rem; }
   .lettres button { min-width: 3.25rem; padding: 0 .5rem; font-size: 1.5rem; font-weight: 400; }
   .boutons { display: flex; flex-wrap: wrap; gap: .875rem; margin-bottom: 1.25rem; }
   .boutons .principal { flex: 1 1 9rem; }
   .large { width: 100%; }
+  #depart, #arrivee { font-size: 1.25rem; }
+  .demande { font-weight: 700; }
 
   /* L'accueil et l'accord */
   .feuille { background: var(--blanc); color: var(--encre); border: var(--trait); border-radius: 1.25rem; padding: 1rem 1rem 1rem 2.125rem; margin: 0 0 1.25rem; }
@@ -95,6 +97,8 @@
 <main>
   <header><span class="nom">Demngal</span><span id="compteur"></span></header>
 
+  <div id="cases" role="img" hidden></div>
+
   <section id="attente"><p>Chargement...</p></section>
 
   <section id="lien_invalide" hidden>
@@ -105,12 +109,25 @@
   <section id="accord" hidden>
     <h1 tabindex="-1">Apprends le <span class="langue"></span> à Demngal</h1>
     <p>Demngal est un programme qui apprend à traduire nos langues. Il ne sait pas encore le <span class="langue"></span>. Toi, oui.</p>
-    <p>On te montre une phrase. Tu écris ce qu'elle veut dire en <span class="ecrit"></span>. Vingt phrases par jour, c'est déjà beaucoup.</p>
+    <p class="verifie">On te montre une phrase et sa traduction, écrite par quelqu'un d'autre. Tu dis si le sens est le même. Vingt phrases par jour, c'est déjà beaucoup.</p>
+    <p class="traduit">On te montre une phrase. Tu écris ce qu'elle veut dire en <span class="ecrit"></span>. Vingt phrases par jour, c'est déjà beaucoup.</p>
     <button class="principal large" data-aller="exemple">Voir un exemple</button>
   </section>
 
   <section id="exemple" hidden>
-    <h1 tabindex="-1">Donne le sens, pas les mots</h1>
+    <h1 tabindex="-1"><span class="traduit">Donne le sens, pas les mots</span><span class="verifie">Le sens est-il le même ?</span></h1>
+    <div class="verifie">
+      <span class="qui">Exemple en anglais</span>
+      <p class="bulle" lang="en">He did not go to the market.</p>
+      <div class="bulle moi"><span class="verdict">Juste :</span>Il n'est pas allé au marché.</div>
+      <div class="bulle moi"><span class="verdict">Faux, il manque « ne... pas » :</span>Il est allé au marché.</div>
+    </div>
+    <ul class="feuille verifie">
+      <li>Compare le sens, pas le style. Une petite faute de français ne compte pas.</li>
+      <li>Regarde bien les nombres, les noms et les « ne... pas ».</li>
+      <li>Il manque quelque chose, ou il y a quelque chose en trop ? Touche « Faux ».</li>
+      <li>Tu hésites ? Touche « Je ne sais pas ». C'est mieux qu'une réponse au hasard.</li>
+    </ul>
     <div class="vers-francais">
       <span class="qui">Exemple en anglais</span>
       <p class="bulle" lang="en">Good morning, did you sleep well?</p>
@@ -123,7 +140,7 @@
       <div class="bulle moi"><span class="verdict">Oui, on parle comme ça :</span><span lang="en">Good morning, did you sleep well?</span></div>
       <div class="bulle moi"><span class="verdict">Non, c'est du mot à mot :</span><span class="barree" lang="en">Good day, you have well slept?</span></div>
     </div>
-    <ul class="feuille">
+    <ul class="feuille traduit">
       <li class="vers-langue">Écris le <span class="ecrit"></span> comme on le parle chez toi. Les lettres <strong id="exemple_lettres"></strong> sont sous la case.</li>
       <li>Garde tout ce que dit la phrase, et n'ajoute rien.</li>
       <li>Tu hésites ? Touche « Je ne sais pas ». C'est mieux qu'une réponse au hasard.</li>
@@ -136,8 +153,9 @@
     <h1 tabindex="-1">Ton accord</h1>
     <ul class="feuille">
       <li>Demngal appartient à l'entreprise DaDa SARL.</li>
-      <li>Tu lui donnes le droit d'utiliser tes traductions, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
-      <li>Tu peux toujours utiliser tes traductions comme tu veux.</li>
+      <li class="verifie">Tu lui donnes le droit d'utiliser tes avis et tes remarques, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
+      <li class="traduit">Tu lui donnes le droit d'utiliser tes traductions, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
+      <li class="traduit">Tu peux toujours utiliser tes traductions comme tu veux.</li>
       <li>On garde tes réponses et leur date dans une feuille privée, chez Google. À la place de ton nom, on écrit un numéro : tu es <strong>la personne <span class="numero"></span></strong>.</li>
       <li>Tu peux arrêter quand tu veux. Si tu le demandes à Calvino, tes réponses sont effacées et ne servent plus aux prochaines versions. Une version déjà entraînée ne peut pas les oublier.</li>
     </ul>
@@ -146,10 +164,9 @@
   </section>
 
   <section id="phrase" hidden>
-    <div id="cases" role="img"></div>
     <h1 class="qui" tabindex="-1" id="titre"></h1>
     <p class="bulle" id="texte"></p>
-    <p id="redire" hidden></p>
+    <p class="attention" id="redire" hidden></p>
     <form id="formulaire">
       <label class="qui moi" for="reponse">Toi, en <span class="ecrit"></span></label>
       <div class="bulle moi"><textarea id="reponse" maxlength="500" autocomplete="off" placeholder="Cette phrase veut dire..."></textarea></div>
@@ -159,21 +176,44 @@
         <button type="button" id="passer">Je ne sais pas</button>
       </div>
     </form>
-    <button class="lien" id="precedente" hidden>Corriger ma réponse précédente</button>
+  </section>
+
+  <section id="verifier" hidden>
+    <h1 class="qui" tabindex="-1" id="titre_depart"></h1>
+    <p class="bulle" id="depart"></p>
+    <p class="qui moi" id="titre_arrivee"></p>
+    <p class="bulle moi" id="arrivee"></p>
+    <p class="attention" id="attention" hidden></p>
+    <p class="demande">Est-ce que le sens est le même ?</p>
+    <div class="boutons" id="verdicts">
+      <button class="principal" type="button" id="juste">Juste</button>
+      <button class="principal" type="button" id="faux">Faux</button>
+      <button type="button" id="hesite">Je ne sais pas</button>
+    </div>
+    <form id="formulaire_faux" hidden>
+      <label class="qui" for="remarque">Qu'est-ce qui ne va pas ? La personne qui a traduit lira ta remarque. Tu peux laisser vide.</label>
+      <div class="bulle moi"><textarea id="remarque" maxlength="500" autocomplete="off" lang="fr"></textarea></div>
+      <div class="boutons">
+        <button class="principal" type="submit">Envoyer « Faux »</button>
+        <button type="button" id="annuler">Annuler</button>
+      </div>
+    </form>
   </section>
 
   <section id="bravo" hidden>
     <p class="grand" id="total_jour"></p>
     <h1 tabindex="-1">C'est fait pour aujourd'hui !</h1>
-    <p>Merci. Depuis le début, tu as traduit <strong id="total"></strong> phrases. Tu peux fermer la page et revenir demain avec le même lien.</p>
+    <p>Merci. Depuis le début, tu as <span class="traduit">traduit</span><span class="verifie">vérifié</span> <strong id="total"></strong> phrases. Tu peux fermer la page et revenir demain avec le même lien.</p>
     <button id="continuer">Encore une phrase</button>
   </section>
 
   <section id="fini" hidden>
     <h1 tabindex="-1">Il n'y a plus de phrase pour toi</h1>
-    <p>Merci beaucoup ! Toutes les phrases ont une traduction, ou tu les as déjà vues.</p>
+    <p class="verifie">Merci beaucoup ! Quand il y aura de nouvelles traductions à vérifier, tu les verras ici, avec le même lien.</p>
+    <p class="traduit">Merci beaucoup ! Toutes les phrases ont une traduction, ou tu les as déjà vues.</p>
   </section>
 
+  <button class="lien" id="precedente" hidden></button>
   <p id="message" role="status"></p>
 </main>
 
@@ -183,10 +223,11 @@
   // La clé secrète du lien, écrite après #k=
   const cle = new URLSearchParams(location.hash.slice(1)).get("k") || "";
   const $ = (id) => document.getElementById(id);
+  const montrerSi = (classe, vrai) => document.querySelectorAll(classe).forEach((place) => (place.hidden = !vrai));
   const remplir = (classe, texte) => document.querySelectorAll(classe).forEach((place) => (place.textContent = texte));
   let etatActuel = null;  // la dernière réponse du serveur
-  let affichee = null;    // la phrase à l'écran
-  let derniere = null;    // la phrase d'avant, traduite ou passée, pour pouvoir y revenir
+  let affichee = null;    // la phrase, ou la traduction à vérifier, qui est à l'écran
+  let derniere = null;    // celle d'avant, pour pouvoir y revenir : { ecran, chose, texte, statut }
   const ATTENTE_MAX = 30000;  // en millièmes de seconde : après, on arrête et on propose de réessayer
 
   // credentials "omit" : on n'envoie pas les comptes Google du téléphone. C'est ce qui évite
@@ -217,6 +258,8 @@
 
   function aller(section) {
     for (const une of document.querySelectorAll("section")) une.hidden = une.id !== section;
+    $("cases").hidden = section !== "phrase" && section !== "verifier";
+    $("precedente").hidden = !derniere || !["phrase", "verifier", "fini"].includes(section);
     document.querySelector(`#${section} h1`).focus();
     window.scrollTo(0, 0);
   }
@@ -228,27 +271,33 @@
     remplir(".ecrit", ecrit);
     preparerLaCase(ecrit === "français", [...(etat.lettres || "")]);
     remplir(".numero", (etat.code || "").replace("R", ""));  // « R1 » devient « la personne 1 »
+    montrerSi(".traduit", !etat.verifie);
+    montrerSi(".verifie", etat.verifie);
+    if (etat.objectif) compter(etat);
+    if (derniere) $("precedente").textContent = derniere.statut === "traduite" ? "Corriger ma réponse précédente" : "Revenir à la phrase d'avant";
     if (etat.etape === "phrase") {
-      const { aujourdhui, objectif } = etat;
-      $("compteur").textContent = aujourdhui < objectif ? `${aujourdhui} sur ${objectif} aujourd'hui` : `${aujourdhui} aujourd'hui`;
-      $("cases").setAttribute("aria-label", `${aujourdhui} phrases sur ${objectif} aujourd'hui`);
-      $("cases").replaceChildren(...Array.from({ length: objectif }, (_, n) => {
-        const une = document.createElement("span");
-        une.className = n < aujourdhui ? "faite" : "";
-        return une;
-      }));
       $("titre").textContent = `Une phrase en ${etat.lit || etat.langue}`;
       afficherPhrase(etat.phrase, etat.phrase.ancienne || "");
-      $("precedente").hidden = !derniere;
-      $("precedente").textContent = derniere?.statut === "passee" ? "Revenir à la phrase d'avant" : "Corriger ma réponse précédente";
     }
+    if (etat.etape === "verifier") afficherPaire(etat.paire);
     aller(etat.etape);
+  }
+
+  // En haut de l'écran : une case par phrase du jour.
+  function compter({ aujourdhui, objectif }) {
+    $("compteur").textContent = aujourdhui < objectif ? `${aujourdhui} sur ${objectif} aujourd'hui` : `${aujourdhui} aujourd'hui`;
+    $("cases").setAttribute("aria-label", `${aujourdhui} phrases sur ${objectif} aujourd'hui`);
+    $("cases").replaceChildren(...Array.from({ length: objectif }, (_, n) => {
+      const une = document.createElement("span");
+      une.className = n < aujourdhui ? "faite" : "";
+      return une;
+    }));
   }
 
   // Adapte les consignes et la case à la langue que la personne écrit.
   function preparerLaCase(enFrancais, lettres) {
-    document.querySelectorAll(".vers-francais").forEach((place) => (place.hidden = !enFrancais));
-    document.querySelectorAll(".vers-langue").forEach((place) => (place.hidden = enFrancais));
+    montrerSi(".vers-francais", enFrancais && !etatActuel.verifie);
+    montrerSi(".vers-langue", !enFrancais && !etatActuel.verifie);
     // Le correcteur du téléphone est fait pour le français : il abîmerait le fulfulde.
     $("reponse").lang = enFrancais ? "fr" : "";
     $("reponse").spellcheck = enFrancais;
@@ -281,7 +330,26 @@
     $("reponse").value = reponse;
     // Une phrase redemandée arrive avec l'ancienne réponse et une question de Calvino.
     $("redire").hidden = !phrase.ancienne;
-    $("redire").textContent = `Ta réponse n'est pas assez claire. ${phrase.question || "Peux-tu l'écrire autrement ?"}`;
+    $("redire").textContent = phrase.fausse ? phrase.question : `Ta réponse n'est pas assez claire. ${phrase.question || "Peux-tu l'écrire autrement ?"}`;
+  }
+
+  function afficherPaire(paire) {
+    affichee = paire;
+    $("titre_depart").textContent = `La phrase en ${paire.lit}`;
+    $("depart").textContent = paire.depart;
+    $("titre_arrivee").textContent = `Sa traduction en ${paire.ecrit}`;
+    $("arrivee").textContent = paire.arrivee;
+    $("attention").hidden = !paire.question;
+    $("attention").textContent = `À regarder : ${paire.question}`;
+    $("remarque").value = "";
+    demanderRemarque(false);
+  }
+
+  // « Faux » n'est pas envoyé tout de suite : on propose d'abord d'expliquer.
+  function demanderRemarque(oui) {
+    $("verdicts").hidden = oui;
+    $("formulaire_faux").hidden = !oui;
+    if (oui) $("remarque").focus();
   }
 
   // Pendant l'envoi, les boutons sont bloqués. En cas d'échec, le texte écrit reste à l'écran.
@@ -309,13 +377,23 @@
       return;
     }
     const phrase = affichee;
-    const avant = etatActuel.aujourdhui;
-    const etat = await envoyer("repondre", phrase.id, statut, texte);
+    avancer({ ecran: "phrase", chose: phrase, texte, statut }, await envoyer("repondre", phrase.id, statut, texte));
+  }
+
+  async function juger(verdict) {
+    const paire = affichee;
+    const remarque = verdict === "faux" ? $("remarque").value.trim() : "";
+    avancer({ ecran: "verifier", chose: paire, statut: verdict }, await envoyer("verifier", paire.version, verdict, remarque));
+  }
+
+  // Montre la suite, sauf si l'envoi a échoué.
+  function avancer(faite, etat) {
     if (!etat) return;
-    derniere = { phrase, texte, statut };
+    const avant = etatActuel.aujourdhui;
+    derniere = faite;
     montrer(etat);
     // La fête a lieu une seule fois : au moment où l'on atteint l'objectif.
-    if (avant < etat.objectif && etat.aujourdhui >= etat.objectif && etat.etape === "phrase") {
+    if (avant < etat.objectif && etat.aujourdhui >= etat.objectif && etat.etape !== "fini") {
       $("total_jour").textContent = etat.aujourdhui;
       $("total").textContent = etat.total;
       aller("bravo");
@@ -335,13 +413,25 @@
     repondre("traduite");
   });
   $("passer").addEventListener("click", () => repondre("passee"));
+  $("juste").addEventListener("click", () => juger("juste"));
+  $("hesite").addEventListener("click", () => juger("passee"));
+  $("faux").addEventListener("click", () => demanderRemarque(true));
+  $("annuler").addEventListener("click", () => demanderRemarque(false));
+  $("formulaire_faux").addEventListener("submit", (evenement) => {
+    evenement.preventDefault();
+    juger("faux");
+  });
   $("precedente").addEventListener("click", () => {
-    afficherPhrase(derniere.phrase, derniere.texte);
+    const { ecran, chose, texte, statut } = derniere;
+    if (ecran === "phrase") afficherPhrase(chose, texte);
+    else afficherPaire(chose);
+    aller(ecran);
     $("precedente").hidden = true;
-    dire(derniere.statut === "passee" ? "Tu peux répondre à cette phrase, puis enregistrer." : "Corrige ta réponse, puis enregistre.");
+    if (ecran === "verifier") return dire("Tu peux changer ta réponse.");
+    dire(statut === "passee" ? "Tu peux répondre à cette phrase, puis enregistrer." : "Corrige ta réponse, puis enregistre.");
     $("reponse").focus();
   });
-  $("continuer").addEventListener("click", () => aller("phrase"));
+  $("continuer").addEventListener("click", () => aller(etatActuel.etape));
 
   // Ouvrir un autre lien dans le même onglet ne recharge pas la page tout seul.
   window.addEventListener("hashchange", () => location.reload());
