@@ -68,6 +68,8 @@
   button:disabled { background: var(--lilas); color: var(--encre-douce); cursor: default; }
   button.lien { min-height: 2.75rem; padding: 0 .25rem; background: none; border: 0; box-shadow: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
+  .lettres { display: flex; justify-content: flex-end; gap: .625rem; margin: -.25rem 0 1.25rem; }
+  .lettres button { min-width: 3.25rem; padding: 0 .5rem; font-size: 1.5rem; font-weight: 400; }
   .boutons { display: flex; flex-wrap: wrap; gap: .875rem; margin-bottom: 1.25rem; }
   .boutons .principal { flex: 1 1 9rem; }
   .large { width: 100%; }
@@ -102,17 +104,26 @@
   <section id="accord" hidden>
     <h1 tabindex="-1">Apprends le <span class="langue"></span> à Demngal</h1>
     <p>Demngal est un programme qui apprend à traduire nos langues. Il ne sait pas encore le <span class="langue"></span>. Toi, oui.</p>
-    <p>On te montre une phrase. Tu écris ce qu'elle veut dire en français. Vingt phrases par jour, c'est déjà beaucoup.</p>
+    <p>On te montre une phrase. Tu écris ce qu'elle veut dire en <span class="ecrit"></span>. Vingt phrases par jour, c'est déjà beaucoup.</p>
     <button class="principal large" data-aller="exemple">Voir un exemple</button>
   </section>
 
   <section id="exemple" hidden>
     <h1 tabindex="-1">Donne le sens, pas les mots</h1>
-    <span class="qui">Exemple en anglais</span>
-    <p class="bulle" lang="en">Good morning, did you sleep well?</p>
-    <div class="bulle moi"><span class="verdict">Oui, on parle comme ça :</span>Bonjour, tu as bien dormi ?</div>
-    <div class="bulle moi"><span class="verdict">Non, c'est du mot à mot :</span><span class="barree">Bon matin, as-tu dormi bien ?</span></div>
+    <div class="vers-francais">
+      <span class="qui">Exemple en anglais</span>
+      <p class="bulle" lang="en">Good morning, did you sleep well?</p>
+      <div class="bulle moi"><span class="verdict">Oui, on parle comme ça :</span>Bonjour, tu as bien dormi ?</div>
+      <div class="bulle moi"><span class="verdict">Non, c'est du mot à mot :</span><span class="barree">Bon matin, as-tu dormi bien ?</span></div>
+    </div>
+    <div class="vers-langue">
+      <span class="qui">Exemple du français vers l'anglais</span>
+      <p class="bulle">Bonjour, tu as bien dormi ?</p>
+      <div class="bulle moi"><span class="verdict">Oui, on parle comme ça :</span><span lang="en">Good morning, did you sleep well?</span></div>
+      <div class="bulle moi"><span class="verdict">Non, c'est du mot à mot :</span><span class="barree" lang="en">Good day, you have well slept?</span></div>
+    </div>
     <ul class="feuille">
+      <li class="vers-langue">Écris le <span class="ecrit"></span> comme on le parle chez toi. Les lettres <strong id="exemple_lettres"></strong> sont sous la case.</li>
       <li>Garde tout ce que dit la phrase, et n'ajoute rien.</li>
       <li>Tu hésites ? Touche « Je ne sais pas ». C'est mieux qu'une réponse au hasard.</li>
       <li>Pas de traducteur automatique, et pas de phrase copiée dans un livre.</li>
@@ -138,8 +149,9 @@
     <h1 class="qui" tabindex="-1" id="titre"></h1>
     <p class="bulle" id="texte"></p>
     <form id="formulaire">
-      <label class="qui moi" for="reponse">Toi, en français</label>
-      <div class="bulle moi"><textarea id="reponse" maxlength="500" lang="fr" spellcheck="true" autocomplete="off" placeholder="Cette phrase veut dire..."></textarea></div>
+      <label class="qui moi" for="reponse">Toi, en <span class="ecrit"></span></label>
+      <div class="bulle moi"><textarea id="reponse" maxlength="500" autocomplete="off" placeholder="Cette phrase veut dire..."></textarea></div>
+      <div class="lettres" id="lettres" role="group" aria-label="Lettres à ajouter"></div>
       <div class="boutons">
         <button class="principal" type="submit">Enregistrer</button>
         <button type="button" id="passer">Je ne sais pas</button>
@@ -201,6 +213,9 @@
   function montrer(etat) {
     etatActuel = etat;
     remplir(".langue", etat.langue || "");
+    const ecrit = etat.ecrit || "français";
+    remplir(".ecrit", ecrit);
+    preparerLaCase(ecrit === "français", [...(etat.lettres || "")]);
     remplir(".numero", (etat.code || "").replace("R", ""));  // « R1 » devient « la personne 1 »
     if (etat.etape === "phrase") {
       const { aujourdhui, objectif } = etat;
@@ -211,11 +226,39 @@
         une.className = n < aujourdhui ? "faite" : "";
         return une;
       }));
-      $("titre").textContent = `Une phrase en ${etat.langue}`;
+      $("titre").textContent = `Une phrase en ${etat.lit || etat.langue}`;
       afficherPhrase(etat.phrase, "");
       $("precedente").hidden = !derniere;
     }
     aller(etat.etape);
+  }
+
+  // Adapte les consignes et la case à la langue que la personne écrit.
+  function preparerLaCase(enFrancais, lettres) {
+    document.querySelectorAll(".vers-francais").forEach((place) => (place.hidden = !enFrancais));
+    document.querySelectorAll(".vers-langue").forEach((place) => (place.hidden = enFrancais));
+    // Le correcteur du téléphone est fait pour le français : il abîmerait le fulfulde.
+    $("reponse").lang = enFrancais ? "fr" : "";
+    $("reponse").spellcheck = enFrancais;
+    $("reponse").setAttribute("autocorrect", enFrancais ? "on" : "off");
+    $("exemple_lettres").textContent = lettres.join(" ");
+    $("lettres").hidden = !lettres.length;
+    $("lettres").replaceChildren(...lettres.map((lettre) => {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.textContent = lettre;
+      bouton.addEventListener("pointerdown", (evenement) => evenement.preventDefault());  // garde le clavier ouvert
+      bouton.addEventListener("click", () => ajouterLettre(lettre));
+      return bouton;
+    }));
+  }
+
+  // Met la lettre là où se trouve le curseur, en majuscule au début d'une phrase.
+  function ajouterLettre(lettre) {
+    const zone = $("reponse");
+    const debut = /(^|[.!?]\s+)$/.test(zone.value.slice(0, zone.selectionStart).trimStart());
+    zone.setRangeText(debut ? lettre.toUpperCase() : lettre, zone.selectionStart, zone.selectionEnd, "end");
+    zone.focus();
   }
 
   function afficherPhrase(phrase, reponse) {
