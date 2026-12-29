@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2B2F77">
+<title>Demngal</title>
+<!-- Andika est dessinée pour bien lire ɓ, ɗ, ŋ, ƴ, ɛ et ɔ. Titan One sert aux titres en français. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Titan+One&display=swap">
+<style>
+  :root {
+    --encre: #3B1D33; --encre-douce: #5B4356;
+    --indigo: #2B2F77; --indigo-clair: #4A50A8; --lilas: #D9CFEA;
+    --soleil: #FFB000; --soleil-pale: #FFF1C9; --braise: #A83A22; --blanc: #FFFFFF;
+    --trait: 3px solid var(--encre);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--indigo); color: var(--blanc); font: 1.125rem/1.5 Andika, system-ui, sans-serif; }
+  main { max-width: 30rem; min-height: 100vh; margin: 0 auto; padding: 1rem 1rem 2rem; }
+  [hidden] { display: none !important; }
+  h1 { font: 400 1.75rem/1.15 "Titan One", Andika, system-ui, sans-serif; margin: 0 0 .75rem; text-wrap: balance; }
+  h1:focus { outline: none; }
+  p { margin: 0 0 1rem; }
+
+  /* Le haut : le nom, et une case par phrase du jour */
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
+  .nom { font: 400 1.25rem/1 "Titan One", Andika, system-ui, sans-serif; color: var(--soleil); }
+  #compteur { color: var(--lilas); font-size: 1rem; }
+  #cases { display: flex; gap: 3px; margin: -.5rem 0 1.5rem; }
+  #cases span { flex: 1; height: .625rem; border-radius: 999px; background: var(--indigo-clair); transition: background .3s; }
+  #cases span.faite { background: var(--soleil); }
+
+  /* Les bulles : à gauche la phrase, à droite la réponse, comme dans une discussion */
+  .qui { font: 400 1rem/1.5 Andika, system-ui, sans-serif; color: var(--lilas); margin: 0 0 .25rem .25rem; display: block; }
+  .qui.moi { text-align: right; margin: 0 .25rem .25rem 0; }
+  .bulle { position: relative; background: var(--blanc); color: var(--encre); border: var(--trait); border-radius: 1.25rem; padding: .875rem 1rem; margin: 0 2rem 1.75rem 0; overflow-wrap: anywhere; }
+  .bulle.moi { background: var(--soleil-pale); margin: 0 0 1.75rem 2rem; }
+  /* La pointe : un triangle foncé pour le contour, un plus petit dessus pour le remplissage */
+  .bulle::before, .bulle::after { content: ""; position: absolute; left: 1.5rem; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .bulle::before { bottom: -19px; width: 24px; height: 19px; background: var(--encre); }
+  .bulle::after { bottom: -11px; width: 15px; height: 12px; margin-left: 3px; background: inherit; }
+  .bulle.moi::before, .bulle.moi::after { left: auto; right: 1.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .bulle.moi::after { margin: 0 3px 0 0; }
+  #texte { font-size: 1.5rem; line-height: 1.45; animation: arriver .28s ease-out; }
+  .bulle.moi:focus-within { outline: 3px solid var(--soleil); outline-offset: 2px; }
+  textarea { display: block; width: 100%; min-height: 5.5rem; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 1.25rem; resize: none; field-sizing: content; }
+  textarea::placeholder { color: #7A6274; }
+  @keyframes arriver { from { opacity: 0; transform: translateX(-1rem) scale(.96); } }
+
+  /* Les boutons : contour épais et relief, comme dans Taalol */
+  button { font: inherit; font-weight: 700; min-height: 3.25rem; padding: .5rem 1.25rem; color: var(--encre); background: var(--blanc); border: var(--trait); border-radius: 1.125rem; box-shadow: 0 5px 0 var(--encre); cursor: pointer; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
+  button.principal { background: var(--soleil); }
+  button:disabled { background: var(--lilas); color: var(--encre-douce); cursor: default; }
+  button.lien { min-height: 2.75rem; padding: 0 .25rem; background: none; border: 0; box-shadow: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: .875rem; margin-bottom: 1.25rem; }
+  .boutons .principal { flex: 1 1 9rem; }
+  .large { width: 100%; }
+
+  /* L'accueil et l'accord */
+  .feuille { background: var(--blanc); color: var(--encre); border: var(--trait); border-radius: 1.25rem; padding: 1rem 1rem 1rem 2.125rem; margin: 0 0 1.25rem; }
+  .feuille li { margin-bottom: .625rem; }
+  .feuille li::marker { color: #C94E2C; }
+  .verdict { font-weight: 700; display: block; font-size: 1rem; }
+  .barree { color: var(--encre-douce); text-decoration: line-through; text-decoration-color: #C94E2C; }
+  .choix { display: flex; gap: .875rem; align-items: flex-start; margin: 0 0 1.25rem; }
+  .choix input { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; accent-color: var(--soleil); }
+  .grand { font: 400 6rem/1 "Titan One", Andika, system-ui, sans-serif; color: var(--soleil); margin: 2.5rem 0 .5rem; }
+
+  #message:empty { display: none; }
+  #message { color: var(--lilas); margin: 0; }
+  #message.erreur { color: var(--braise); background: var(--blanc); border-radius: .75rem; padding: .625rem .875rem; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="nom">Demngal</span><span id="compteur"></span></header>
+
+  <section id="attente"><p>Chargement...</p></section>
+
+  <section id="lien_invalide" hidden>
+    <h1 tabindex="-1">Ce lien ne marche pas</h1>
+    <p>Vérifie que tu as ouvert le lien en entier. Sinon, demande à Calvino de te le renvoyer.</p>
+  </section>
+
+  <section id="accord" hidden>
+    <h1 tabindex="-1">Apprends le <span class="langue"></span> à Demngal</h1>
+    <p>Demngal est un programme qui apprend à traduire nos langues. Il ne sait pas encore le <span class="langue"></span>. Toi, oui.</p>
+    <p>On te montre une phrase. Tu écris ce qu'elle veut dire en français. Vingt phrases par jour, c'est déjà beaucoup.</p>
+    <button class="principal large" data-aller="exemple">Voir un exemple</button>
+  </section>
+
+  <section id="exemple" hidden>
+    <h1 tabindex="-1">Donne le sens, pas les mots</h1>
+    <span class="qui">Exemple en anglais</span>
+    <p class="bulle" lang="en">Good morning, did you sleep well?</p>
+    <div class="bulle moi"><span class="verdict">Oui, on parle comme ça :</span>Bonjour, tu as bien dormi ?</div>
+    <div class="bulle moi"><span class="verdict">Non, c'est du mot à mot :</span><span class="barree">Bon matin, as-tu dormi bien ?</span></div>
+    <ul class="feuille">
+      <li>Garde tout ce que dit la phrase, et n'ajoute rien.</li>
+      <li>Tu hésites ? Touche « Je ne sais pas ». C'est mieux qu'une réponse au hasard.</li>
+      <li>Pas de traducteur automatique, et pas de phrase copiée dans un livre.</li>
+    </ul>
+    <button class="principal large" data-aller="signature">J'ai compris</button>
+  </section>
+
+  <section id="signature" hidden>
+    <h1 tabindex="-1">Ton accord</h1>
+    <ul class="feuille">
+      <li>Demngal appartient à l'entreprise DaDa SARL.</li>
+      <li>Tu lui donnes le droit d'utiliser tes traductions, gratuitement et sans limite de durée, pour entraîner et tester Demngal, y compris dans des produits payants.</li>
+      <li>Tu peux toujours utiliser tes traductions comme tu veux.</li>
+      <li>On garde tes réponses et leur date. À la place de ton nom, on écrit un numéro : tu es <strong>la personne <span class="numero"></span></strong>.</li>
+      <li>Tu peux arrêter quand tu veux. Si tu le demandes à Calvino, tes réponses sont effacées et ne servent plus aux prochaines versions. Une version déjà entraînée ne peut pas les oublier.</li>
+    </ul>
+    <label class="choix"><input type="checkbox" id="case"> <span>J'ai 18 ans ou plus, j'ai lu ce texte et je suis d'accord.</span></label>
+    <button class="principal large" id="commencer" disabled>Commencer</button>
+  </section>
+
+  <section id="phrase" hidden>
+    <div id="cases" role="img"></div>
+    <h1 class="qui" tabindex="-1" id="titre"></h1>
+    <p class="bulle" id="texte"></p>
+    <form id="formulaire">
+      <label class="qui moi" for="reponse">Toi, en français</label>
+      <div class="bulle moi"><textarea id="reponse" maxlength="500" lang="fr" spellcheck="true" autocomplete="off" placeholder="Cette phrase veut dire..."></textarea></div>
+      <div class="boutons">
+        <button class="principal" type="submit">Enregistrer</button>
+        <button type="button" id="passer">Je ne sais pas</button>
+      </div>
+    </form>
+    <button class="lien" id="precedente" hidden>Corriger ma réponse précédente</button>
+  </section>
+
+  <section id="bravo" hidden>
+    <p class="grand" id="total_jour"></p>
+    <h1 tabindex="-1">C'est fait pour aujourd'hui !</h1>
+    <p>Merci. Depuis le début, tu as traduit <strong id="total"></strong> phrases. Tu peux fermer la page et revenir demain avec le même lien.</p>
+    <button id="continuer">Encore une phrase</button>
+  </section>
+
+  <section id="fini" hidden>
+    <h1 tabindex="-1">Il n'y a plus de phrase pour toi</h1>
+    <p>Merci beaucoup ! Toutes les phrases ont une traduction, ou tu les as déjà vues.</p>
+  </section>
+
+  <p id="message" role="status"></p>
+</main>
+
+<script>
+  // L'API : le fichier Code.gs, qui tourne chez Google.
+  const API = "https://script.google.com/macros/s/AKfycbw2ujENh-II_cxJ_4JBtajTVlSYdt_uoA65N8_4r8XBZYPbuVDerOq026xKsjrN0EgsGQ/exec";
+  // La clé secrète du lien, écrite après #k=
+  const cle = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+  const $ = (id) => document.getElementById(id);
+  const remplir = (classe, texte) => document.querySelectorAll(classe).forEach((place) => (place.textContent = texte));
+  let etatActuel = null;  // la dernière réponse du serveur
+  let affichee = null;    // la phrase à l'écran
+  let derniere = null;    // la dernière phrase traduite, pour pouvoir la corriger
+
+  // credentials "omit" : on n'envoie pas les comptes Google du téléphone. C'est ce qui évite
+  // l'erreur « unable to open the file » quand plusieurs comptes sont connectés.
+  async function appeler(action, ...valeurs) {
+    const reponse = await fetch(API, {
+      method: "POST",
+      credentials: "omit",
+      body: JSON.stringify({ action, cle, valeurs }),
+    });
+    const resultat = await reponse.json();
+    if (!resultat.ok) throw Object.assign(new Error(resultat.erreur), { duServeur: true });
+    return resultat.etat;
+  }
+
+  function dire(texte, erreur = false) {
+    $("message").textContent = texte;
+    $("message").classList.toggle("erreur", erreur);
+  }
+
+  function aller(section) {
+    for (const une of document.querySelectorAll("section")) une.hidden = une.id !== section;
+    document.querySelector(`#${section} h1`).focus();
+    window.scrollTo(0, 0);
+  }
+
+  function montrer(etat) {
+    etatActuel = etat;
+    remplir(".langue", etat.langue || "");
+    remplir(".numero", (etat.code || "").replace("R", ""));  // « R1 » devient « la personne 1 »
+    if (etat.etape === "phrase") {
+      const { aujourdhui, objectif } = etat;
+      $("compteur").textContent = aujourdhui < objectif ? `${aujourdhui} sur ${objectif} aujourd'hui` : `${aujourdhui} aujourd'hui`;
+      $("cases").setAttribute("aria-label", `${aujourdhui} phrases sur ${objectif} aujourd'hui`);
+      $("cases").replaceChildren(...Array.from({ length: objectif }, (_, n) => {
+        const une = document.createElement("span");
+        une.className = n < aujourdhui ? "faite" : "";
+        return une;
+      }));
+      $("titre").textContent = `Une phrase en ${etat.langue}`;
+      afficherPhrase(etat.phrase, "");
+      $("precedente").hidden = !derniere;
+    }
+    aller(etat.etape);
+  }
+
+  function afficherPhrase(phrase, reponse) {
+    affichee = phrase;
+    $("texte").textContent = phrase.texte;
+    $("texte").replaceWith($("texte"));  // remet la bulle en place, ce qui relance son animation
+    $("reponse").value = reponse;
+  }
+
+  // Pendant l'envoi, les boutons sont bloqués. En cas d'échec, le texte écrit reste à l'écran.
+  async function envoyer(action, ...valeurs) {
+    const boutons = [...document.querySelectorAll("button")].filter((bouton) => !bouton.disabled);
+    boutons.forEach((bouton) => (bouton.disabled = true));
+    dire("Enregistrement...");
+    try {
+      const etat = await appeler(action, ...valeurs);
+      dire("");
+      return etat;
+    } catch (erreur) {
+      dire(erreur.duServeur ? erreur.message : "L'envoi n'a pas marché. Vérifie ta connexion et réessaie : ce que tu as écrit est toujours là.", true);
+      return null;
+    } finally {
+      boutons.forEach((bouton) => (bouton.disabled = false));
+    }
+  }
+
+  async function repondre(statut) {
+    const texte = $("reponse").value.trim();
+    if (statut === "traduite" && !texte) {
+      dire("Écris d'abord le sens de la phrase, ou touche « Je ne sais pas ».", true);
+      $("reponse").focus();
+      return;
+    }
+    const phrase = affichee;
+    const avant = etatActuel.aujourdhui;
+    const etat = await envoyer("repondre", phrase.id, statut, texte);
+    if (!etat) return;
+    derniere = statut === "traduite" ? { phrase, texte } : null;
+    montrer(etat);
+    // La fête a lieu une seule fois : au moment où l'on atteint l'objectif.
+    if (avant < etat.objectif && etat.aujourdhui >= etat.objectif && etat.etape === "phrase") {
+      $("total_jour").textContent = etat.aujourdhui;
+      $("total").textContent = etat.total;
+      aller("bravo");
+    }
+  }
+
+  for (const bouton of document.querySelectorAll("[data-aller]")) {
+    bouton.addEventListener("click", () => aller(bouton.dataset.aller));
+  }
+  $("case").addEventListener("change", () => ($("commencer").disabled = !$("case").checked));
+  $("commencer").addEventListener("click", async () => {
+    const etat = await envoyer("accepter");
+    if (etat) montrer(etat);
+  });
+  $("formulaire").addEventListener("submit", (evenement) => {
+    evenement.preventDefault();
+    repondre("traduite");
+  });
+  $("passer").addEventListener("click", () => repondre("passee"));
+  $("precedente").addEventListener("click", () => {
+    afficherPhrase(derniere.phrase, derniere.texte);
+    $("precedente").hidden = true;
+    dire("Corrige ta réponse, puis enregistre.");
+    $("reponse").focus();
+  });
+  $("continuer").addEventListener("click", () => aller("phrase"));
+
+  // Ouvrir un autre lien dans le même onglet ne recharge pas la page tout seul.
+  window.addEventListener("hashchange", () => location.reload());
+
+  appeler("demarrer").then(montrer, () => {
+    $("attente").hidden = true;
+    dire("La page n'a pas pu se charger. Vérifie ta connexion, puis ouvre le lien de nouveau.", true);
+  });
+</script>
+</body>
+</html>
